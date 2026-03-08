@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Click Master</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:"Poppins",sans-serif;
+}
+
+body{
+height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+background-size:400% 400%;
+animation:bgmove 15s infinite;
+overflow:hidden;
+color:white;
+}
+
+@keyframes bgmove{
+0%{background-position:0% 50%}
+50%{background-position:100% 50%}
+100%{background-position:0% 50%}
+}
+
+.container{
+width:95%;
+max-width:900px;
+padding:40px;
+border-radius:20px;
+background:rgba(255,255,255,0.08);
+backdrop-filter:blur(20px);
+box-shadow:0 0 40px rgba(0,0,0,0.4);
+text-align:center;
+}
+
+h1{
+font-size:2.5rem;
+margin-bottom:10px;
+font-weight:700;
+}
+
+.subtitle{
+opacity:.7;
+margin-bottom:25px;
+}
+
+.stats{
+display:flex;
+justify-content:space-between;
+margin-bottom:25px;
+font-size:1.2rem;
+}
+
+.game-area{
+position:relative;
+height:420px;
+border-radius:16px;
+background:rgba(0,0,0,0.25);
+overflow:hidden;
+}
+
+.target{
+position:absolute;
+width:70px;
+height:70px;
+border-radius:50%;
+background:radial-gradient(circle,#ff4d6d,#c9184a);
+display:flex;
+align-items:center;
+justify-content:center;
+cursor:pointer;
+transform:scale(1);
+transition:transform .1s;
+box-shadow:0 0 20px rgba(255,0,80,0.7);
+}
+
+.target:hover{
+transform:scale(1.1);
+}
+
+.target:active{
+transform:scale(.9);
+}
+
+.start-btn{
+margin-top:25px;
+padding:14px 28px;
+border:none;
+border-radius:10px;
+font-size:1rem;
+font-weight:600;
+cursor:pointer;
+background:linear-gradient(90deg,#00c6ff,#0072ff);
+color:white;
+transition:.25s;
+}
+
+.start-btn:hover{
+transform:translateY(-2px);
+box-shadow:0 10px 20px rgba(0,0,0,0.3);
+}
+
+.end-screen{
+display:none;
+margin-top:25px;
+font-size:1.5rem;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Click Master</h1>
+<div class="subtitle">Clique no alvo o máximo possível em 30 segundos</div>
+
+<div class="stats">
+<div>Pontos: <span id="score">0</span></div>
+<div>Tempo: <span id="time">30</span>s</div>
+</div>
+
+<div class="game-area" id="gameArea"></div>
+
+<button class="start-btn" onclick="startGame()">Começar</button>
+
+<div class="end-screen" id="endScreen">
+Pontuação final: <span id="finalScore"></span>
+</div>
+
+</div>
+
+<script>
+
+let score = 0
+let time = 30
+let gameRunning = false
+let timer
+let target
+
+const scoreEl = document.getElementById("score")
+const timeEl = document.getElementById("time")
+const gameArea = document.getElementById("gameArea")
+const endScreen = document.getElementById("endScreen")
+const finalScore = document.getElementById("finalScore")
+
+function spawnTarget(){
+
+if(!gameRunning) return
+
+if(target) target.remove()
+
+target = document.createElement("div")
+target.classList.add("target")
+
+const areaWidth = gameArea.clientWidth - 70
+const areaHeight = gameArea.clientHeight - 70
+
+const x = Math.random()*areaWidth
+const y = Math.random()*areaHeight
+
+target.style.left = x+"px"
+target.style.top = y+"px"
+
+target.onclick = () => {
+score++
+scoreEl.textContent = score
+spawnTarget()
+}
+
+gameArea.appendChild(target)
+
+}
+
+function startGame(){
+
+score = 0
+time = 30
+gameRunning = true
+
+scoreEl.textContent = score
+timeEl.textContent = time
+
+endScreen.style.display="none"
+
+spawnTarget()
+
+timer = setInterval(()=>{
+
+time--
+timeEl.textContent = time
+
+if(time <= 0){
+
+clearInterval(timer)
+gameRunning = false
+
+if(target) target.remove()
+
+finalScore.textContent = score
+endScreen.style.display="block"
+
+}
+
+},1000)
+
+}
+
+</script>
+
+</body>
+</html>
